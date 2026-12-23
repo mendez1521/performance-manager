@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS evaluation_contributors (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ company_id INT UNSIGNED NOT NULL,
+ evaluation_id INT UNSIGNED NOT NULL,
+ assignment_id INT UNSIGNED NOT NULL,
+ evaluator_employee_id INT UNSIGNED NOT NULL,
+ objective_score DECIMAL(5,2) NULL,
+ deliverable_score DECIMAL(5,2) NULL,
+ competency_score DECIMAL(5,2) NULL,
+ comments TEXT NULL,
+ status ENUM('draft','submitted') NOT NULL DEFAULT 'draft',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY ec_contribution (evaluation_id, assignment_id, evaluator_employee_id),
+ KEY ec_company (company_id),
+ FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
+ FOREIGN KEY (evaluation_id) REFERENCES evaluations(id) ON DELETE CASCADE,
+ FOREIGN KEY (assignment_id) REFERENCES employee_assignments(id) ON DELETE CASCADE,
+ FOREIGN KEY (evaluator_employee_id) REFERENCES employees(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

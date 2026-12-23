@@ -1,0 +1,126 @@
+{
+  "default": [
+    "Comercio",
+    "Tecnología",
+    "Servicios profesionales",
+    "Educación",
+    "Salud",
+    "Construcción",
+    "Manufactura",
+    "Transporte y logística",
+    "Turismo y hostelería",
+    "Agricultura",
+    "Servicios financieros"
+  ],
+  "countries": {
+    "DO": [
+      "Zonas francas",
+      "Agroindustria",
+      "Telecomunicaciones"
+    ],
+    "MX": [
+      "Industria automotriz",
+      "Industria aeroespacial",
+      "Energía"
+    ],
+    "US": [
+      "Industria aeroespacial",
+      "Entretenimiento",
+      "Biotecnología"
+    ],
+    "ES": [
+      "Energías renovables",
+      "Industria alimentaria",
+      "Industria automotriz"
+    ],
+    "CO": [
+      "Café y agroindustria",
+      "Textil y confección",
+      "Minería"
+    ],
+    "AR": [
+      "Ganadería",
+      "Agroindustria",
+      "Industria automotriz"
+    ],
+    "CL": [
+      "Minería",
+      "Acuicultura",
+      "Vitivinicultura"
+    ],
+    "PE": [
+      "Minería",
+      "Pesca",
+      "Agroindustria"
+    ],
+    "PA": [
+      "Servicios marítimos",
+      "Comercio internacional"
+    ],
+    "CR": [
+      "Dispositivos médicos",
+      "Servicios empresariales",
+      "Ecoturismo"
+    ],
+    "BR": [
+      "Agroindustria",
+      "Industria automotriz",
+      "Energía"
+    ],
+    "EC": [
+      "Acuicultura",
+      "Agroindustria",
+      "Energía"
+    ],
+    "GT": [
+      "Textil y confección",
+      "Agroindustria"
+    ],
+    "HN": [
+      "Textil y confección",
+      "Agroindustria"
+    ],
+    "SV": [
+      "Textil y confección",
+      "Servicios empresariales"
+    ],
+    "NI": [
+      "Agroindustria",
+      "Textil y confección"
+    ],
+    "UY": [
+      "Ganadería",
+      "Software",
+      "Agroindustria"
+    ],
+    "PY": [
+      "Ganadería",
+      "Agroindustria"
+    ],
+    "BO": [
+      "Minería",
+      "Hidrocarburos"
+    ],
+    "VE": [
+      "Hidrocarburos",
+      "Petroquímica"
+    ],
+    "CU": [
+      "Biotecnología",
+      "Industria alimentaria"
+    ],
+    "HT": [
+      "Textil y confección",
+      "Artesanía"
+    ],
+    "JM": [
+      "Minería",
+      "Industrias creativas"
+    ],
+    "CA": [
+      "Recursos naturales",
+      "Energía",
+      "Servicios empresariales"
+    ]
+  }
+}

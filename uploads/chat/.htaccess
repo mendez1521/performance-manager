@@ -1,0 +1,2 @@
+# Only PHP may read these attachments after verifying membership.
+Require all denied

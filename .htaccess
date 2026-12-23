@@ -1,0 +1,25 @@
+# Performance Manager - seguridad
+Options -Indexes -MultiViews
+RewriteEngine On
+RewriteRule ^\.git(?:/|$) - [F,L,NC]
+
+# ---- Directorios internos: bloquea acceso directo por URL ----
+RewriteRule ^(config|includes|partials|database|scripts)(/|$) - [F,L]
+
+# ---- Noticias y comunicados: URL amigable /noticias/{id}-{slug} ----
+RewriteRule ^noticias/([0-9]+)(-[a-zA-Z0-9\-]+)?/?$ noticia.php?id=$1 [L,QSA]
+
+# ---- Evita servir directamente las acciones si se les pide sin POST ----
+RewriteCond %{REQUEST_METHOD} !=POST
+RewriteRule ^actions/(comments|news-save|news-delete|comment-mod|logout|switch-account|notifications)\.php$ - [R=404]
+
+# ---- Archivos sensibles nunca servibles desde el navegador ----
+<FilesMatch "(?i)^(error_log|LEEME\.txt|.*\.md)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.(sql|log|env|bak|old|orig|tar|gz|zip|ini|key|pem)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(install|schema)\.(php|sql)$">
+  Require all denied
+</FilesMatch>
