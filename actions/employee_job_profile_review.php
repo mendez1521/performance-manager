@@ -41,7 +41,10 @@ try {
         audit('employee_job_profile.'.$action, 'asignación #' . $assignmentId);
         set_flash('success',$title);
         try {
-            create_notification($recipient, $title, 'Your job profile review is complete. Open your profile to read the decision and feedback.', 'file-text', $back);
+            $message = $reject
+                ? 'Your job profile was returned for changes. Open your profile to review the feedback and update it.'
+                : 'Your job profile was approved. Open your profile to read the review and confirm receipt.';
+            create_notification($recipient, $title, $message, 'file-text', $back);
         } catch (Throwable $notificationError) { error_log('Profile review notification failed.'); }
     } elseif ($action === 'acknowledge') {
         require_scope($employeeId === my_employee_id() && can_edit_employee_job_profile($assignment));

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/notification_presentation.php';
 /** Transporte de correo para avisos de la aplicación. */
 function pm_notification_mail_ready(): bool {
     if (!defined('MAIL_FROM') || !filter_var(MAIL_FROM, FILTER_VALIDATE_EMAIL)
@@ -36,7 +37,9 @@ function send_notification_email($recipient, $title, $body) {
             $mail->setFrom(MAIL_FROM, APP_NAME);
             $mail->addAddress($recipient);
             $mail->Subject = $subject . ' - ' . APP_NAME;
-            $mail->Body = $message;
+            $mail->isHTML(true);
+            $mail->Body = pm_notice_email_html((string)$title, (string)$body, base_url('notifications.php'));
+            $mail->AltBody = $message;
             return $mail->send();
         }
         $encoded = '=?UTF-8?B?' . base64_encode($subject . ' - ' . APP_NAME) . '?=';

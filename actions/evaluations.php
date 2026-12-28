@@ -282,10 +282,11 @@ case 'set_score':
             Database::commit();
             $empUser = (int)$evaluation['employee_id'] ? employee_user_id((int)$evaluation['employee_id']) : 0;
             if (!$finalizationAvailable && $empUser && $empUser !== (int)current_user()['id']) {
-                $msg = score_motivation($final, 'evaluación', (int)($evaluation['period'] ?? 0));
-                create_notification($empUser, $msg['title'], $msg['body'], $msg['icon']);
+                $msg = score_motivation($final, 'evaluación', $evaluation['period'] ?? null);
+                create_notification($empUser, $msg['title'], $msg['body'], $msg['icon'], 'evaluations.php');
             }
-            if ($finalizationAvailable && $reviewerId) try { create_notification($reviewerId,'Evaluation awaiting senior review','A score is ready for senior review before the employee meeting.','clipboard-check'); } catch(Throwable $ignored) {}
+            if ($finalizationAvailable && $reviewerId) try { create_notification($reviewerId,'Evaluation awaiting senior review',
+                ucfirst(pm_evaluation_notice_context($evaluation,$companyId)).' is ready for senior review before the employee meeting.','clipboard-check'); } catch(Throwable $ignored) {}
             audit('evaluation.set_score', '#' . $id . ' auto ' . $grade['auto'] . ' (x' . $grade['weight'] . ') + evaluador ' . $grade['evaluator'] . ' = ' . $final . '/100');
             set_flash('success', $finalizationAvailable?'Calificación propuesta. Falta la revisión superior y la reunión final.':'Calificación registrada (' . $final . '/100): asignaciones ' . $grade['auto'] . ' (x' . $grade['weight'] . ') + evaluador ' . $grade['evaluator'] . ' (x' . (100 - $grade['weight']) . ').');
         } catch (Exception $e) {

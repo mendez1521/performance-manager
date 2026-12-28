@@ -23,7 +23,11 @@ try {
         if (!in_array($decision,['approved','changes_requested'],true) || mb_strlen($comment)>10000 || ($decision==='changes_requested' && $comment==='') || (!$flow['reviewer_user_id'] && (int)$flow['manager_user_id']===$me && $comment==='')) throw new InvalidArgumentException('Registra la decisión y la explicación requerida.');
         Database::execute('UPDATE evaluation_finalizations SET status=?,reviewer_comment=?,reviewed_at=NOW() WHERE evaluation_id=? AND company_id=? AND status=?',[$decision,$comment?:null,$id,$companyId,'submitted']);
         audit('evaluation.final_review','#'.$id.' '.$decision);
-        try { create_notification((int)$flow['manager_user_id'],'Senior evaluation review',$decision==='approved'?'The evaluation is ready to discuss with the employee.':'The evaluation needs changes before the meeting.','clipboard-check'); } catch(Throwable $ignored) {}
+        try {
+            $context=pm_evaluation_notice_context($ev,$companyId);
+            create_notification((int)$flow['manager_user_id'],$decision==='approved'?'Evaluation approved':'Evaluation changes requested',
+                $decision==='approved'?ucfirst($context).' is approved and ready to discuss.':'Changes were requested for '.$context.'. Open the evaluation to review the feedback.','clipboard-check');
+        } catch(Throwable $ignored) {}
         set_flash('success',$decision==='approved'?'Revisión aprobada.':'Ajustes solicitados al responsable.');
     } elseif ($action==='meeting') {
         if (!$manager || $flow['status']!=='approved') throw new InvalidArgumentException('Primero se necesita la aprobación del nivel superior.');
@@ -49,7 +53,10 @@ try {
         Database::execute("UPDATE evaluation_finalizations SET status='closed',manager_closed_at=NOW() WHERE evaluation_id=? AND company_id=?",[$id,$companyId]);
         Database::execute("UPDATE evaluations SET status='completada',completed_at=NOW() WHERE id=? AND company_id=? AND score IS NOT NULL",[$id,$companyId]);
         Database::commit(); audit('evaluation.final_close','#'.$id);
-        $userId=employee_user_id((int)$ev['employee_id']); if($userId) try { create_notification($userId,'Evaluation completed','Your evaluation for the period is available with the final result.','clipboard-check'); } catch(Throwable $ignored) {}
+        $userId=employee_user_id((int)$ev['employee_id']); if($userId) try {
+            $period=trim((string)($ev['period']??''));
+            create_notification($userId,'Evaluation completed','Your evaluation'.($period!==''?' for '.$period:'').' is complete. Open Evaluations to view the final result.','clipboard-check');
+        } catch(Throwable $ignored) {}
         set_flash('success','Evaluación cerrada y resultado comunicado.');
     } elseif ($action==='development_create') {
         if (!Database::tableExists('evaluation_development_actions') || !$manager || !in_array($flow['status'],['meeting_recorded','employee_responded','closed'],true)) throw new InvalidArgumentException('Registra primero la reunión final.');

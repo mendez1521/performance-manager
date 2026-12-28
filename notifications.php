@@ -91,6 +91,7 @@ require_once __DIR__ . '/partials/sidebar.php';
             $color = $iconColorMap[$n['icon']] ?? 'blue';
             $noticeTitleEn = (string)$n['title'];
             $noticeBodyEn = (string)$n['body'];
+            [$noticeText, $actorLabel, $actorName] = pm_notice_parts($noticeBodyEn);
             ?>
             <form method="post" action="<?= e(base_url('actions/open-notification.php')) ?>" class="notification-row<?= (int)$n['is_read'] ? '' : ' is-unread' ?>">
               <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$n['id'] ?>">
@@ -98,7 +99,10 @@ require_once __DIR__ . '/partials/sidebar.php';
               <span class="stat-icon <?= e($color) ?> notification-row-icon"><i data-lucide="<?= e($icon) ?>"></i></span>
               <div class="notification-row-copy">
                 <strong><?= e($noticeTitleEn) ?></strong>
-                <p><?= e($noticeBodyEn) ?></p>
+                <p><?= nl2br(e($noticeText)) ?></p>
+                <?php if ($actorName !== ''): ?>
+                  <span class="notification-actor"><strong><?= e($actorLabel) ?></strong> <?= e($actorName) ?></span>
+                <?php endif; ?>
               </div>
               <div class="notification-row-meta"><time data-localized-short-date="<?= e($n['created_at']) ?>" data-with-time="1"><?= e(localized_short_date($n['created_at'], true)) ?></time><?php if (!(int)$n['is_read']): ?><span class="notification-new-dot" data-locale-source="Nueva"><?= e(pm_system_label('Nueva')) ?></span><?php endif; ?></div>
               </button>

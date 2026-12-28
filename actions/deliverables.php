@@ -565,10 +565,10 @@ if ($action === 'review') {
                 $notif = ['title' => 'Submission approved',
                     'body' => 'Your submission "' . $del['title'] . '" was approved with a score of '
                         . number_format((float)$finalScore, 1, '.', '') . '/100. Open the review for details.'];
-                create_notification($empUser, $notif['title'], $notif['body'], 'check');
+                create_notification($empUser, $notif['title'], $notif['body'], 'check', 'deliverables.php?id=' . (int)$del['id']);
             } else {
                 $notif = ['title' => 'Submission returned for revision', 'body' => 'Your submission "' . $del['title'] . '" was returned for revision. Review the feedback and submit it again.'];
-                create_notification($empUser, $notif['title'], $notif['body'], 'target');
+                create_notification($empUser, $notif['title'], $notif['body'], 'target', 'deliverables.php?id=' . (int)$del['id']);
             }
         }
     } catch (Exception $e) {

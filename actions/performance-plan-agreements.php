@@ -44,7 +44,7 @@ try {
         if (!$canReview) throw new InvalidArgumentException('La revisión corresponde al nivel superior. Si no existe otro administrador, explica la excepción en el comentario.');
         Database::execute('UPDATE performance_plan_agreements SET status=?,reviewer_comment=?,reviewed_at=NOW() WHERE id=? AND company_id=?',[$decision,$comment?:null,$id,$companyId]);
         Database::commit(); audit('performance_plan.review','#'.$id.' '.$decision);
-        try { create_notification((int)$plan['manager_user_id'],'Performance plan reviewed',$decision==='approved'?'The plan was approved and is now available to the employee.':'The plan needs changes. Review the reviewer’s comment.','clipboard-check'); } catch(Throwable $ignored) {}
+        try { create_notification((int)$plan['manager_user_id'],$decision==='approved'?'Performance plan approved':'Performance plan changes requested',$decision==='approved'?'The plan was approved and is now available to the employee.':'The plan needs changes. Review the reviewer’s comment.','clipboard-check'); } catch(Throwable $ignored) {}
         if ($decision==='approved') { $employeeUser=employee_user_id((int)$plan['employee_id']); if ($employeeUser) try { create_notification($employeeUser,'Your performance plan is available','Review your plan for the period and confirm receipt or leave a comment.','clipboard-check'); } catch(Throwable $ignored) {} }
         set_flash('success',$decision==='approved'?'Plan aprobado.':'Ajustes solicitados al responsable.');
     } elseif ($action==='acknowledge') {

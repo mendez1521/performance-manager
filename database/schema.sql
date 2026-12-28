@@ -686,7 +686,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
     title VARCHAR(150) NOT NULL,
-    body VARCHAR(255),
+    body TEXT,
     icon VARCHAR(40),
     target_url VARCHAR(255) NULL,
     is_read TINYINT(1) DEFAULT 0,

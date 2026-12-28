@@ -146,6 +146,11 @@ function audit($action, $detail = '') {
 function create_notification($userId, $title, $body, $icon = 'bell', $targetUrl = null) {
     $userId = (int)$userId;
     if ($userId <= 0) return false;
+    // Capture the acting user's name when the event occurs. Scheduled jobs have no actor.
+    $actor = $GLOBALS['current_user'] ?? null;
+    if (is_array($actor) && !empty($actor['id'])) {
+        $body = pm_notice_with_actor((string)$title, (string)$body, (string)($actor['name'] ?? ''));
+    }
     try {
         $recipient = Database::row('SELECT company_id, email FROM users WHERE id = ?', [$userId]);
         if (!$recipient) return false;
@@ -166,6 +171,14 @@ function create_notification($userId, $title, $body, $icon = 'bell', $targetUrl 
     } catch (Exception $e) {
         return false;
     }
+}
+
+/** Identify an evaluation without exposing scores before the review is complete. */
+function pm_evaluation_notice_context(array $evaluation, int $companyId): string {
+    $name = Database::value('SELECT u.name FROM employees e JOIN users u ON u.id=e.user_id AND u.company_id=e.company_id WHERE e.id=? AND e.company_id=?',
+        [(int)($evaluation['employee_id'] ?? 0), $companyId]);
+    $period = trim((string)($evaluation['period'] ?? ''));
+    return 'the evaluation' . ($name ? ' for ' . $name : '') . ($period !== '' ? ' (' . $period . ')' : '');
 }
 
 /** Only internal pages can be opened from a notification. */

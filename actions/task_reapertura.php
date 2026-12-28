@@ -84,6 +84,15 @@ switch ($action) {
                 [$taskId, $companyId, $empId, $reason, 'pendiente']
             );
             audit('task_reapertura.solicitar', 'tarea #' . $taskId);
+            try {
+                $reviewer = !empty($task['created_by']) ? employee_user_id((int)$task['created_by']) : 0;
+                if (!$reviewer) $reviewer = company_top_user_id();
+                if ($reviewer && $reviewer !== (int)$GLOBALS['current_user']['id']) {
+                    create_notification($reviewer, 'Task reopening requested',
+                        'A reopening was requested for "' . $task['title'] . '". Open Tasks to review the request.',
+                        'clipboard-list', 'tasks.php?task=' . $taskId);
+                }
+            } catch (Throwable $error) { error_log('Task reopening notification failed.'); }
             set_flash('success', 'Solicitud de reapertura enviada. Espera la decisión de tu superior.');
         } catch (Exception $e) {
             set_flash('error', 'No se pudo enviar la solicitud.');
@@ -121,6 +130,12 @@ switch ($action) {
                 [$reap['task_id'], $companyId]
             );
             audit('task_reapertura.aprobar', 'solicitud #' . $id . ' tarea #' . $reap['task_id']);
+            try {
+                $recipient = employee_user_id((int)$reap['employee_id']);
+                if ($recipient) create_notification($recipient, 'Task reopening approved',
+                    'Your reopening request for "' . $task['title'] . '" was approved. Open the task to review the decision.',
+                    'check', 'tasks.php?task=' . (int)$reap['task_id']);
+            } catch (Throwable $error) { error_log('Task reopening notification failed.'); }
             set_flash('success', 'Reapertura aprobada. El empleado tiene otra oportunidad.');
         } catch (Exception $e) {
             set_flash('error', 'No se pudo aprobar.');
@@ -148,6 +163,12 @@ switch ($action) {
                 [(int)$GLOBALS['current_user']['id'], $id, $companyId]
             );
             audit('task_reapertura.denegar', 'solicitud #' . $id . ' tarea #' . $reap['task_id']);
+            try {
+                $recipient = employee_user_id((int)$reap['employee_id']);
+                if ($recipient) create_notification($recipient, 'Task reopening declined',
+                    'Your reopening request for "' . $task['title'] . '" was declined. Open the task for details.',
+                    'alert-triangle', 'tasks.php?task=' . (int)$reap['task_id']);
+            } catch (Throwable $error) { error_log('Task reopening notification failed.'); }
             set_flash('success', 'Reapertura denegada.');
         } catch (Exception $e) {
             set_flash('error', 'No se pudo denegar.');

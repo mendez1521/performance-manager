@@ -2244,3 +2244,11 @@ html.theme-dark .app-body :is(.continuous-task-extra,.continuous-submit){backgro
   .recent-evaluations .data-table .row-actions{align-items:center}
   .recent-evaluations .data-table .row-actions .form-select{flex:0 1 180px}
 }
+
+/* Notification details and activity cards */
+.notification-row-copy p{white-space:normal;line-height:1.6}
+.notification-actor{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:9px;padding:5px 10px;border:1px solid #dce2e7;border-radius:7px;background:#f1f4f6;color:#344552;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.notification-actor strong{font-size:12px!important;font-weight:700;color:inherit!important}
+html.theme-dark .app-body .notification-actor{background:#304356;border-color:#465b70;color:#e5edf5}
+.notification-row-open{transition:background .15s ease}
+@media(prefers-reduced-motion:reduce){.notification-row-open{transition:none}}
