@@ -73,9 +73,9 @@ switch ($action) {
             try {
                 foreach ($createdRecipients as [$recipientId, $newId]) {
                     $recipientUser = $recipientId ? employee_user_id($recipientId) : 0;
-                    if ($recipientUser && $recipientUser !== (int)current_user()['id']) {
-                        create_notification($recipientUser, 'Nuevo objetivo asignado',
-                            'Se te asignó el objetivo "' . $title . '".' . ($due ? ' Fecha límite: ' . fecha($due, 'd M Y') . '.' : ''), 'target', 'objectives.php?objective=' . $newId);
+                    if ($recipientUser) {
+                        create_notification($recipientUser, 'New objective assigned',
+                            'You have been assigned the objective "' . $title . '".' . ($due ? ' Due date: ' . date('Y-m-d', strtotime($due)) . '.' : ''), 'target', 'objectives.php?objective=' . $newId);
                     }
                 }
             } catch (Throwable $ignored) { /* La asignación ya se guardó. */ }
@@ -142,7 +142,7 @@ switch ($action) {
                 $objU = Database::row('SELECT * FROM objectives WHERE id = ? AND company_id = ?', [$id, $companyId]);
                 $resUser = (int)($objU['responsible_id'] ?? 0) ? employee_user_id((int)$objU['responsible_id']) : 0;
                 if ($resUser && $resUser !== (int)current_user()['id']) {
-                    create_notification($resUser, 'Objetivo en riesgo', 'El objetivo "' . $objU['title'] . '" está en riesgo de no cumplirse. Revisa el avance; estamos aquí para apoyarte a retomarlo.', 'alert-triangle');
+                    create_notification($resUser, 'Objective at risk', 'The objective "' . $objU['title'] . '" is at risk of not being achieved. Please review its progress.', 'alert-triangle');
                 }
             }
             audit('objective.set_status', '#' . $id . ' -> ' . $status);

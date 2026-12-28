@@ -30,8 +30,8 @@ if ($action === 'delete') {
         Database::commit();
         $recipient = employee_user_id($employeeId);
         if ($recipient && $recipient !== (int)current_user()['id']) {
-            try { create_notification($recipient, 'Perfil de puesto eliminado',
-                'Tu supervisor eliminó el perfil de este contexto. Puedes completarlo de nuevo con tus funciones actuales.', 'file-text'); }
+            try { create_notification($recipient, 'Job profile deleted',
+                'Your supervisor removed your job profile for this assignment. You can complete it again with your current responsibilities.', 'file-text'); }
             catch (Throwable $ignored) { /* La eliminación ya se guardó. */ }
         }
         set_flash('success', 'Perfil eliminado. El empleado puede crearlo de nuevo.');
@@ -94,12 +94,12 @@ try {
     if ($supervisorAction) {
         $recipient = employee_user_id($employeeId);
         if ($recipient && $recipient !== (int)current_user()['id']) create_notification($recipient,
-            'Tu perfil de puesto fue actualizado', 'Tu supervisor corrigió tu perfil de puesto. Revísalo en tu contexto de trabajo.', 'file-text');
+            'Your job profile was updated', 'Your supervisor updated your job profile. Review it in your work assignment.', 'file-text');
     } else {
         $supervisorUser = job_profile_reviewer($assignment)['user_id'] ?? null;
         if ($supervisorUser && $supervisorUser !== (int)current_user()['id']) {
-            if (!create_notification($supervisorUser, 'Perfil de puesto listo para revisión',
-            'Un empleado completó o actualizó su perfil de puesto. Revísalo en su contexto de trabajo.', 'file-text',$returnTo)) set_flash('error','Perfil guardado. No se pudo enviar el aviso.');
+            if (!create_notification($supervisorUser, 'Job profile ready for review',
+            'An employee completed or updated their job profile. Please review it in their work assignment.', 'file-text',$returnTo)) set_flash('error','Perfil guardado. No se pudo enviar el aviso.');
         } else {
             set_flash('error','Perfil guardado. No hay un supervisor o jefe de departamento disponible para revisarlo.');
         }

@@ -165,16 +165,10 @@ $notifs = Database::query("SELECT title AS what, body AS who, created_at FROM no
 
 // Use the same notification formatter for both dashboard layouts and the bell.
 $renderActivityNotice = static function (array $notice): void {
-    $copy = [];
-    foreach (['es','en','fr'] as $lang) {
-        foreach (['what','who'] as $field) {
-            $copy[$field][$lang] = e(notification_readable_text((string)$notice[$field], $lang));
-        }
-    }
     ?>
     <div class="activity-info">
-      <strong data-locale-text-es="<?= $copy['what']['es'] ?>" data-locale-text-en="<?= $copy['what']['en'] ?>" data-locale-text-fr="<?= $copy['what']['fr'] ?>"><?= $copy['what'][app_locale()] ?></strong>
-      <span data-locale-text-es="<?= $copy['who']['es'] ?>" data-locale-text-en="<?= $copy['who']['en'] ?>" data-locale-text-fr="<?= $copy['who']['fr'] ?>"><?= $copy['who'][app_locale()] ?></span>
+      <strong><?= e($notice['what']) ?></strong>
+      <span><?= e($notice['who']) ?></span>
       <small data-localized-short-date="<?= e($notice['created_at']) ?>"><?= e(localized_short_date($notice['created_at'])) ?></small>
     </div>
     <?php

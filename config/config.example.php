@@ -13,8 +13,16 @@ define('DB_PASS', '');
 
 // ---- Aplicación ----
 define('APP_NAME', 'Performance Manager');
-define('APP_URL', 'http://localhost/performance-manager');
-define('MAIL_FROM', 'noreply@example.invalid');
+define('APP_URL', getenv('PM_APP_URL') ?: 'http://localhost/performance-manager');
+define('MAIL_FROM', getenv('PM_MAIL_FROM') ?: 'performance.notifications@steps-up.com');
+// Correo de notificaciones. Deja SMTP_HOST vacío para usar mail() del hosting.
+// Configura un remitente real autorizado por el servidor SMTP.
+define('SMTP_HOST', getenv('PM_SMTP_HOST') ?: 'mail.steps-up.com');
+define('SMTP_PORT', (int)(getenv('PM_SMTP_PORT') ?: 465));
+define('SMTP_SECURITY', getenv('PM_SMTP_SECURITY') ?: 'ssl');
+define('SMTP_USERNAME', getenv('PM_SMTP_USERNAME') ?: 'performance.notifications@steps-up.com');
+define('SMTP_PASSWORD', getenv('PM_SMTP_PASSWORD') ?: '');
+
 
 // Reporte de errores: en producción desactiva display_errors.
 // Cambia a true solo durante desarrollo local.

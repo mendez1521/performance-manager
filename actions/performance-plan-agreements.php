@@ -31,7 +31,7 @@ try {
         if ($old) Database::execute("UPDATE performance_plan_agreements SET plan_summary=?,success_measures=?,status='submitted',manager_user_id=?,reviewer_user_id=?,reviewer_comment=NULL,employee_comment=NULL,submitted_at=NOW(),reviewed_at=NULL,acknowledged_at=NULL WHERE id=? AND company_id=?",[$summary,$measure,$managerId,$reviewerId?:null,$old['id'],$companyId]);
         else Database::execute("INSERT INTO performance_plan_agreements (company_id,cycle_id,assignment_id,employee_id,manager_user_id,reviewer_user_id,plan_summary,success_measures,submitted_at) VALUES (?,?,?,?,?,?,?,?,NOW())",[$companyId,$cycleId,$assignmentId,$assignment['employee_id'],$managerId,$reviewerId?:null,$summary,$measure]);
         Database::commit(); audit('performance_plan.submit','Asignación #'.$assignmentId.' ciclo #'.$cycleId);
-        if ($reviewerId) try { create_notification($reviewerId,'Plan pendiente de revisión','Revisa el plan de desempeño presentado para un integrante del equipo.','clipboard-check'); } catch(Throwable $ignored) {}
+        if ($reviewerId) try { create_notification($reviewerId,'Performance plan awaiting review','Review the performance plan submitted for a team member.','clipboard-check'); } catch(Throwable $ignored) {}
         set_flash('success','Plan presentado para revisión.');
     } elseif ($action==='review') {
         $decision=(string)($_POST['decision']??''); $comment=trim((string)($_POST['reviewer_comment']??''));
@@ -44,8 +44,8 @@ try {
         if (!$canReview) throw new InvalidArgumentException('La revisión corresponde al nivel superior. Si no existe otro administrador, explica la excepción en el comentario.');
         Database::execute('UPDATE performance_plan_agreements SET status=?,reviewer_comment=?,reviewed_at=NOW() WHERE id=? AND company_id=?',[$decision,$comment?:null,$id,$companyId]);
         Database::commit(); audit('performance_plan.review','#'.$id.' '.$decision);
-        try { create_notification((int)$plan['manager_user_id'],'Plan de desempeño revisado',$decision==='approved'?'El plan fue aprobado. Ya puede consultarlo el empleado.':'El plan requiere ajustes. Consulta el comentario del revisor.','clipboard-check'); } catch(Throwable $ignored) {}
-        if ($decision==='approved') { $employeeUser=employee_user_id((int)$plan['employee_id']); if ($employeeUser) try { create_notification($employeeUser,'Tu plan de desempeño está disponible','Revisa tu plan del período y confirma su recepción o deja una observación.','clipboard-check'); } catch(Throwable $ignored) {} }
+        try { create_notification((int)$plan['manager_user_id'],'Performance plan reviewed',$decision==='approved'?'The plan was approved and is now available to the employee.':'The plan needs changes. Review the reviewer’s comment.','clipboard-check'); } catch(Throwable $ignored) {}
+        if ($decision==='approved') { $employeeUser=employee_user_id((int)$plan['employee_id']); if ($employeeUser) try { create_notification($employeeUser,'Your performance plan is available','Review your plan for the period and confirm receipt or leave a comment.','clipboard-check'); } catch(Throwable $ignored) {} }
         set_flash('success',$decision==='approved'?'Plan aprobado.':'Ajustes solicitados al responsable.');
     } elseif ($action==='acknowledge') {
         $comment=trim((string)($_POST['employee_comment']??''));
@@ -56,7 +56,7 @@ try {
         if (!$plan || $plan['status']!=='approved' || (int)$plan['employee_id']!==my_employee_id() || !$active || (int)$active['id']!==$assignmentId) throw new InvalidArgumentException('Este plan no está disponible para confirmar en tu contexto activo.');
         Database::execute("UPDATE performance_plan_agreements SET status='acknowledged',employee_comment=?,acknowledged_at=NOW() WHERE id=? AND company_id=?",[$comment?:null,$id,$companyId]);
         Database::commit(); audit('performance_plan.acknowledge','#'.$id);
-        try { create_notification((int)$plan['manager_user_id'],'Plan recibido por el empleado','El empleado confirmó la recepción del plan y puede haber dejado una observación.','clipboard-check'); } catch(Throwable $ignored) {}
+        try { create_notification((int)$plan['manager_user_id'],'Performance plan acknowledged','The employee confirmed receipt of the plan and may have left a comment.','clipboard-check'); } catch(Throwable $ignored) {}
         set_flash('success','Recepción registrada. Tu comentario queda visible para el responsable.');
     } else throw new InvalidArgumentException('Acción no válida.');
 } catch(Throwable $e) {

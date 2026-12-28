@@ -83,7 +83,7 @@ foreach ($companies as $comp) {
             // Incluimos la fecha: un cambio legítimo de vencimiento permite
             // avisar de nuevo sin repetir el mismo aviso en ejecuciones diarias.
             if (!_mark_sent($cid, (int)$t['id'], $uid, 'reminder_' . $d . '_' . date('Ymd', strtotime($target)))) continue;
-            create_notification($uid, 'Recordatorio de tarea', '"' . $t['title'] . '" ' . ($d === 0 ? 'vence hoy.' : 'vence el ' . date('d/m/Y', strtotime($target)) . '.'), 'clock');
+            create_notification($uid, 'Task reminder', '"' . $t['title'] . '" ' . ($d === 0 ? 'is due today.' : 'is due on ' . date('Y-m-d', strtotime($target)) . '.'), 'clock');
             $processed['reminder']++;
         }
     }
@@ -99,7 +99,7 @@ foreach ($companies as $comp) {
             $uid = _reminder_user($t['assignee_id']);
             if (!$uid || !_reminders_enabled($cid, $uid)) continue;
             if (!_mark_sent($cid, (int)$t['id'], $uid, 'overdue')) continue;
-            create_notification($uid, 'Tarea vencida', '"' . $t['title'] . '" está vencida. Revisa el estado o solicita una reapertura.', 'alert-triangle');
+            create_notification($uid, 'Task overdue', '"' . $t['title'] . '" is overdue. Review its status or request reopening.', 'alert-triangle');
             $processed['overdue']++;
         }
     }
@@ -115,7 +115,7 @@ foreach ($companies as $comp) {
         $uid = _reminder_user($o['responsible_id']);
         if (!$uid || !_reminders_enabled($cid, $uid)) continue;
         if (!_mark_sent($cid, (int)$o['id'], $uid, 'obj_overdue')) continue;
-        create_notification($uid, 'Objetivo vencido', 'El objetivo "' . $o['title'] . '" está vencido. No te desanimes; revisémoslo juntos para retomarlo.', 'alert-triangle');
+        create_notification($uid, 'Objective overdue', 'The objective "' . $o['title'] . '" is overdue. Please review its progress.', 'alert-triangle');
         $processed['obj_overdue']++;
     }
 
@@ -128,7 +128,7 @@ foreach ($companies as $comp) {
         $uid = _reminder_user($o['responsible_id']);
         if (!$uid || !_reminders_enabled($cid, $uid)) continue;
         if (!_mark_sent($cid, (int)$o['id'], $uid, 'obj_risk')) continue;
-        create_notification($uid, 'Objetivo en riesgo', 'El objetivo "' . $o['title'] . '" sigue en riesgo. Confiamos en que puedes retomarlo y cumplirlo.', 'alert-triangle');
+        create_notification($uid, 'Objective at risk', 'The objective "' . $o['title'] . '" remains at risk. Please review its progress.', 'alert-triangle');
         $processed['obj_risk']++;
     }
 }

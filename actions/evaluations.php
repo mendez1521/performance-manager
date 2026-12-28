@@ -124,8 +124,8 @@ switch ($action) {
                 foreach ($createdRecipients as $recipientId) {
                     $recipientUser = $recipientId ? employee_user_id($recipientId) : 0;
                     if ($recipientUser && $recipientUser !== (int)current_user()['id']) {
-                        create_notification($recipientUser, 'Tienes una evaluación de desempeño',
-                            'Se ha creado una evaluación para ti' . ($period ? ' en el período ' . $period : '') . '. Puedes consultar su estado en Evaluaciones; la calificación se mostrará cuando concluya el proceso.', 'clipboard-list');
+                        create_notification($recipientUser, 'Performance evaluation assigned',
+                            'A performance evaluation has been created for you' . ($period ? ' for the period ' . $period : '') . '. Check its status in Evaluations. The score will be available when the process is complete.', 'clipboard-list');
                     }
                 }
             } catch (Throwable $ignored) { /* La evaluación ya se guardó. */ }
@@ -223,8 +223,8 @@ switch ($action) {
             if ($status === 'en_progreso' && $previousEvaluation['status'] !== 'en_progreso') {
                 $recipientUser = employee_user_id((int)$previousEvaluation['employee_id']);
                 if ($recipientUser && $recipientUser !== (int)current_user()['id']) {
-                    create_notification($recipientUser, 'Tu evaluación está en curso',
-                        'Ha comenzado la evaluación de tu desempeño' . (!empty($previousEvaluation['period']) ? ' del período '.$previousEvaluation['period'] : '') . '. Consulta Evaluaciones para seguir su estado.', 'clipboard-list');
+                    create_notification($recipientUser, 'Your evaluation is in progress',
+                        'Your performance evaluation has started' . (!empty($previousEvaluation['period']) ? ' for the period '.$previousEvaluation['period'] : '') . '. Open Evaluations to check its status.', 'clipboard-list');
                 }
             }
             set_flash('success', 'Estado de la evaluación actualizado.');
@@ -285,7 +285,7 @@ case 'set_score':
                 $msg = score_motivation($final, 'evaluación', (int)($evaluation['period'] ?? 0));
                 create_notification($empUser, $msg['title'], $msg['body'], $msg['icon']);
             }
-            if ($finalizationAvailable && $reviewerId) try { create_notification($reviewerId,'Evaluación pendiente de revisión superior','Hay una calificación del ciclo para revisar antes de la reunión con el empleado.','clipboard-check'); } catch(Throwable $ignored) {}
+            if ($finalizationAvailable && $reviewerId) try { create_notification($reviewerId,'Evaluation awaiting senior review','A score is ready for senior review before the employee meeting.','clipboard-check'); } catch(Throwable $ignored) {}
             audit('evaluation.set_score', '#' . $id . ' auto ' . $grade['auto'] . ' (x' . $grade['weight'] . ') + evaluador ' . $grade['evaluator'] . ' = ' . $final . '/100');
             set_flash('success', $finalizationAvailable?'Calificación propuesta. Falta la revisión superior y la reunión final.':'Calificación registrada (' . $final . '/100): asignaciones ' . $grade['auto'] . ' (x' . $grade['weight'] . ') + evaluador ' . $grade['evaluator'] . ' (x' . (100 - $grade['weight']) . ').');
         } catch (Exception $e) {

@@ -27,7 +27,7 @@ if (!create_notification(9, 'Nueva tarea', 'Revisa tu trabajo.', 'bell') || coun
     throw new RuntimeException('The default in-app alert must be saved.');
 }
 Database::$settings['notify_7_9_in_app'] = '0';
-Database::$settings['notify_7_9_email'] = '1';
+Database::$settings['notify_7_9_email_enabled'] = '1';
 if (create_notification(9, 'Nueva tarea', 'Revisa tu trabajo.', 'bell') || count(Database::$notifications) !== 1) {
     throw new RuntimeException('An unconfigured mail sender must not claim delivery.');
 }

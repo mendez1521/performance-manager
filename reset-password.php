@@ -3,18 +3,12 @@
  * Restablecimiento de contraseña. Recibe ?token= y permite fijar una nueva.
  */
 require_once __DIR__ . '/includes/boot.php';
+require_once __DIR__ . '/includes/password_resets.php';
+header('Referrer-Policy: no-referrer');
+header('Cache-Control: no-store');
 
-$token = trim($_GET['token'] ?? '');
-
-// Validar el token antes de mostrar el formulario
-$reset = null;
-if ($token !== '') {
-    $reset = Database::row(
-        'SELECT * FROM password_resets
-         WHERE token = ? AND used_at IS NULL AND expires_at > NOW()',
-        [$token]
-    );
-}
+$token = is_string($_GET['token'] ?? null) ? trim($_GET['token']) : '';
+$reset = pm_find_password_reset($token);
 
 $page_title = 'Restablecer contraseña';
 $body_class = '';

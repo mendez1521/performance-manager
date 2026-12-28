@@ -23,7 +23,7 @@ try {
         if (!in_array($decision,['approved','changes_requested'],true) || mb_strlen($comment)>10000 || ($decision==='changes_requested' && $comment==='') || (!$flow['reviewer_user_id'] && (int)$flow['manager_user_id']===$me && $comment==='')) throw new InvalidArgumentException('Registra la decisión y la explicación requerida.');
         Database::execute('UPDATE evaluation_finalizations SET status=?,reviewer_comment=?,reviewed_at=NOW() WHERE evaluation_id=? AND company_id=? AND status=?',[$decision,$comment?:null,$id,$companyId,'submitted']);
         audit('evaluation.final_review','#'.$id.' '.$decision);
-        try { create_notification((int)$flow['manager_user_id'],'Revisión superior de evaluación',$decision==='approved'?'La evaluación está lista para conversar con el empleado.':'La evaluación requiere ajustes antes de la reunión.','clipboard-check'); } catch(Throwable $ignored) {}
+        try { create_notification((int)$flow['manager_user_id'],'Senior evaluation review',$decision==='approved'?'The evaluation is ready to discuss with the employee.':'The evaluation needs changes before the meeting.','clipboard-check'); } catch(Throwable $ignored) {}
         set_flash('success',$decision==='approved'?'Revisión aprobada.':'Ajustes solicitados al responsable.');
     } elseif ($action==='meeting') {
         if (!$manager || $flow['status']!=='approved') throw new InvalidArgumentException('Primero se necesita la aprobación del nivel superior.');
@@ -31,7 +31,7 @@ try {
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/',$date) || !checkdate((int)substr($date,5,2),(int)substr($date,8,2),(int)substr($date,0,4)) || $date>date('Y-m-d') || $summary==='' || mb_strlen($summary)>15000) throw new InvalidArgumentException('Indica una fecha ya realizada y un resumen concreto de la reunión.');
         Database::execute("UPDATE evaluation_finalizations SET status='meeting_recorded',meeting_on=?,meeting_summary=? WHERE evaluation_id=? AND company_id=? AND status='approved'",[$date,$summary,$id,$companyId]);
         audit('evaluation.meeting','#'.$id);
-        $userId=employee_user_id((int)$ev['employee_id']); if($userId) try { create_notification($userId,'Reunión de evaluación registrada','Revisa la conversación final y deja tu respuesta.','message-square'); } catch(Throwable $ignored) {}
+        $userId=employee_user_id((int)$ev['employee_id']); if($userId) try { create_notification($userId,'Evaluation meeting recorded','Review the final discussion and submit your response.','message-square'); } catch(Throwable $ignored) {}
         set_flash('success','Reunión registrada. Falta la respuesta del empleado.');
     } elseif ($action==='respond') {
         if (!$employee || $flow['status']!=='meeting_recorded') throw new InvalidArgumentException('Esta reunión no está disponible para responder en tu contexto.');
@@ -39,7 +39,7 @@ try {
         if (mb_strlen($comment)>15000) throw new InvalidArgumentException('El comentario es demasiado largo.');
         Database::execute("UPDATE evaluation_finalizations SET status='employee_responded',employee_comment=?,employee_responded_at=NOW() WHERE evaluation_id=? AND company_id=? AND status='meeting_recorded'",[$comment?:null,$id,$companyId]);
         audit('evaluation.employee_response','#'.$id);
-        try { create_notification((int)$flow['manager_user_id'],'Respuesta del empleado registrada','El empleado recibió la conversación final y dejó su respuesta.','message-square'); } catch(Throwable $ignored) {}
+        try { create_notification((int)$flow['manager_user_id'],'Employee response recorded','The employee reviewed the final discussion and submitted a response.','message-square'); } catch(Throwable $ignored) {}
         set_flash('success','Tu respuesta quedó registrada. Confirmar recepción no significa conformidad con la nota.');
     } elseif ($action==='close') {
         if (!$manager || $flow['status']!=='employee_responded' || $ev['score']===null) throw new InvalidArgumentException('Falta la respuesta del empleado o la nota propuesta antes del cierre.');
@@ -49,7 +49,7 @@ try {
         Database::execute("UPDATE evaluation_finalizations SET status='closed',manager_closed_at=NOW() WHERE evaluation_id=? AND company_id=?",[$id,$companyId]);
         Database::execute("UPDATE evaluations SET status='completada',completed_at=NOW() WHERE id=? AND company_id=? AND score IS NOT NULL",[$id,$companyId]);
         Database::commit(); audit('evaluation.final_close','#'.$id);
-        $userId=employee_user_id((int)$ev['employee_id']); if($userId) try { create_notification($userId,'Evaluación finalizada','La evaluación de tu período está disponible con el resultado final.','clipboard-check'); } catch(Throwable $ignored) {}
+        $userId=employee_user_id((int)$ev['employee_id']); if($userId) try { create_notification($userId,'Evaluation completed','Your evaluation for the period is available with the final result.','clipboard-check'); } catch(Throwable $ignored) {}
         set_flash('success','Evaluación cerrada y resultado comunicado.');
     } elseif ($action==='development_create') {
         if (!Database::tableExists('evaluation_development_actions') || !$manager || !in_array($flow['status'],['meeting_recorded','employee_responded','closed'],true)) throw new InvalidArgumentException('Registra primero la reunión final.');
@@ -58,7 +58,7 @@ try {
         if ($title==='' || mb_strlen($title)>200 || !in_array($category,['tecnica','conductual','liderazgo','resultados'],true) || !preg_match('/^\d{4}-\d{2}-\d{2}$/',$due) || !checkdate((int)substr($due,5,2),(int)substr($due,8,2),(int)substr($due,0,4)) || $owner<=0 || !in_array($owner,[$me,$employeeUser],true)) throw new InvalidArgumentException('Revisa la acción, categoría, responsable y fecha.');
         Database::execute('INSERT INTO evaluation_development_actions (company_id,evaluation_id,assignment_id,employee_id,title,category,responsible_user_id,due_on,created_by) VALUES (?,?,?,?,?,?,?,?,?)',[$companyId,$id,$assignment['id'],$ev['employee_id'],$title,$category,$owner,$due,$me]);
         audit('evaluation.development_create','#'.$id.' '.$title);
-        if ($owner!==$me) try { create_notification($owner,'Nueva acción de desarrollo','Tienes una acción de desarrollo asignada en tu evaluación.','target'); } catch(Throwable $ignored) {}
+        if ($owner!==$me) try { create_notification($owner,'New development action','A development action has been assigned to you in your evaluation.','target'); } catch(Throwable $ignored) {}
         set_flash('success','Acción de desarrollo creada.');
     } elseif ($action==='development_update') {
         if (!Database::tableExists('evaluation_development_actions')) throw new InvalidArgumentException('La actualización de desarrollo está pendiente.');

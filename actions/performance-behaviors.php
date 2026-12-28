@@ -39,7 +39,7 @@ try {
         invalidate_behavior_reviews($companyId,$cycleId,$assignmentId);
         Database::commit();
         audit('performance_behavior.create',$title);
-        $recipient=employee_user_id((int)$assignment['employee_id']); if($recipient) try { create_notification($recipient,'Nueva expectativa de desempeño','Se agregó «'.$title.'» a tus comportamientos esperados. Revísala y responde.','target'); } catch(Throwable $ignored) {}
+        $recipient=employee_user_id((int)$assignment['employee_id']); if($recipient) try { create_notification($recipient,'New performance expectation','The following expectation was added: “'.$title.'”. Review it and submit your response.','target'); } catch(Throwable $ignored) {}
     } elseif($action==='update') {
         require_permission('objetivos.crear','performance-behaviors.php');
         $id=(int)($_POST['behavior_id']??0);
@@ -54,7 +54,7 @@ try {
         invalidate_behavior_reviews($companyId,$row['cycle_id'],$row['assignment_id']);
         Database::commit();
         $cycleId=(int)$row['cycle_id']; audit('performance_behavior.update','#'.$id);
-        $recipient=employee_user_id((int)$row['employee_id']); if($recipient) try { create_notification($recipient,'Expectativa actualizada','Se actualizó «'.$title.'». Revísala y responde de nuevo.','target'); } catch(Throwable $ignored) {}
+        $recipient=employee_user_id((int)$row['employee_id']); if($recipient) try { create_notification($recipient,'Performance expectation updated','The following expectation was updated: “'.$title.'”. Review it and respond again.','target'); } catch(Throwable $ignored) {}
     } elseif($action==='respond') {
         $id=(int)($_POST['behavior_id']??0); $decision=$_POST['decision']??''; $comment=trim($_POST['employee_comment']??'');
         $row=Database::row('SELECT b.*,c.status FROM performance_behaviors b JOIN performance_cycles c ON c.id=b.cycle_id AND c.company_id=b.company_id WHERE b.id=? AND b.company_id=?',[$id,$companyId]);
@@ -67,7 +67,7 @@ try {
         invalidate_behavior_reviews($companyId,$row['cycle_id'],$row['assignment_id']);
         Database::commit();
         $cycleId=(int)$row['cycle_id']; audit('performance_behavior.respond','#'.$id.' '.$decision);
-        $author=(int)$row['created_by']; if($author && $author!==(int)current_user()['id']) try { create_notification($author,'Respuesta sobre expectativa','El empleado respondió a «'.$row['title'].'»: '.($decision==='aceptado'?'de acuerdo':'solicita un ajuste').'.','message-square'); } catch(Throwable $ignored) {}
+        $author=(int)$row['created_by']; if($author && $author!==(int)current_user()['id']) try { create_notification($author,'Response to performance expectation','The employee responded to “'.$row['title'].'”: '.($decision==='aceptado'?'accepted it':'requested a change').'.','message-square'); } catch(Throwable $ignored) {}
     } else throw new InvalidArgumentException('Acción no válida.');
     set_flash('success',$action==='respond'?'Respuesta registrada.':'Expectativa guardada.');
 } catch(Throwable $e) { Database::rollback(); set_flash('error',$e instanceof InvalidArgumentException?$e->getMessage():'No se pudo guardar la expectativa.'); }

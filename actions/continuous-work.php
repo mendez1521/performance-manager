@@ -54,7 +54,7 @@ try {
         Database::execute('INSERT INTO continuous_deliverable_tasks (company_id,continuous_deliverable_id,task_id,is_required,linked_by) VALUES (?,?,?,?,?)',[$company,$parentId,$taskId,$required,(int)current_user()['id']]);
         Database::commit();
         audit('continuous_deliverable.create_task','#'.$taskId.' '.$title);
-        try{$recipient=employee_user_id($assigneeId);if($recipient&&$recipient!==(int)current_user()['id'])create_notification($recipient,'New task assigned','“'.$title.'” was assigned to you in an ongoing deliverable.','clipboard-list','tasks.php?task='.$taskId);}catch(Throwable $ignored){}
+        try{$recipient=employee_user_id($assigneeId);if($recipient)create_notification($recipient,'New task assigned','“'.$title.'” was assigned to you in an ongoing deliverable.','clipboard-list','tasks.php?task='.$taskId);}catch(Throwable $ignored){}
         continuous_work_message('success','Tarea creada y asociada al entregable.','Task created and added to the deliverable.','Tâche créée et ajoutée au livrable.');
     }else{
         if(!Database::tableExists('continuous_deliverable_objectives'))throw new DomainException(continuous_work_error('Instala primero la actualización de objetivos continuos.','Install the ongoing objectives database update first.','Installez d’abord la mise à jour des objectifs continus.'));
@@ -77,7 +77,7 @@ try {
             Database::execute('INSERT INTO continuous_deliverable_objectives (company_id,continuous_deliverable_id,objective_id,linked_by) VALUES (?,?,?,?)',[$company,$parentId,$objectiveId,(int)current_user()['id']]);
             Database::commit();
             audit('continuous_deliverable.create_objective','#'.$objectiveId.' '.$title);
-            try{$recipient=employee_user_id($assigneeId);if($recipient&&$recipient!==(int)current_user()['id'])create_notification($recipient,'New objective assigned','“'.$title.'” was assigned to you in an ongoing deliverable.','target','objectives.php?objective='.$objectiveId);}catch(Throwable $ignored){}
+            try{$recipient=employee_user_id($assigneeId);if($recipient)create_notification($recipient,'New objective assigned','“'.$title.'” was assigned to you in an ongoing deliverable.','target','objectives.php?objective='.$objectiveId);}catch(Throwable $ignored){}
             continuous_work_message('success','Objetivo creado y asociado al entregable.','Objective created and added to the deliverable.','Objectif créé et ajouté au livrable.');
         }
     }

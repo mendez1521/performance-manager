@@ -7,6 +7,7 @@
  */
 require_once __DIR__ . '/../includes/boot.php';
 require_once __DIR__ . '/../includes/auth_attempts.php';
+require_once __DIR__ . '/../includes/password_resets.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf();
@@ -41,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // con la validación (expires_at > NOW()) sin depender de la zona horaria de PHP.
         Database::execute(
             'INSERT INTO password_resets (email, token, expires_at) VALUES (?,?, DATE_ADD(NOW(), INTERVAL 60 MINUTE))',
-            [$email, $token]
+            [$email, pm_reset_token_hash($token)]
         );
 
         $resetUrl = base_url('reset-password.php?token=' . urlencode($token));

@@ -22,7 +22,7 @@ try {
         Database::execute('INSERT INTO performance_checkins (company_id,cycle_id,assignment_id,employee_id,manager_user_id,held_on,achievements,obstacles,agreements,next_steps,next_date) VALUES (?,?,?,?,?,?,?,?,?,?,?)',[$companyId,$cycleId,$assignmentId,$a['employee_id'],current_user()['id'],$held,$fields['achievements']?:null,$fields['obstacles']?:null,$fields['agreements'],$fields['next_steps']?:null,$next?:null]);
         audit('performance_checkin.create', 'Asignación #'.$assignmentId);
         $recipient=employee_user_id((int)$a['employee_id']);
-        if($recipient) try { create_notification($recipient,'Nuevo seguimiento de desempeño','Se registró una conversación de desempeño del '.fecha($held).' en tu plan. Revísala y confirma su lectura.','message-square'); } catch(Throwable $ignored) {}
+        if($recipient) try { create_notification($recipient,'New performance check-in','A performance check-in was recorded for '.date('Y-m-d', strtotime($held)).'. Review it in your plan and confirm receipt.','message-square'); } catch(Throwable $ignored) {}
     } elseif($action==='acknowledge') {
         $id=(int)($_POST['checkin_id']??0); $comment=trim($_POST['employee_comment']??'');
         $c=Database::row('SELECT id,cycle_id,assignment_id,employee_id,acknowledged_at FROM performance_checkins WHERE id=? AND company_id=?',[$id,$companyId]);

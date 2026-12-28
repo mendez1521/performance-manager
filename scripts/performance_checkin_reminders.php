@@ -34,7 +34,7 @@ foreach ($rows as $row) {
     $insert = Database::getInstance()->getPdo()->prepare('INSERT IGNORE INTO performance_checkin_reminders (company_id,cycle_id,assignment_id,due_on) VALUES (?,?,?,?)');
     $insert->execute([$companyId,$row['cycle_id'],$row['assignment_id'],$dueOn]);
     if ($insert->rowCount() === 1) {
-        create_notification($manager,'Seguimiento de desempeño pendiente','Corresponde registrar una conversación del período «'.$row['cycle_name'].'» con un integrante de tu equipo.','clock');
+        create_notification($manager,'Performance check-in due','Record a performance check-in for the period “'.$row['cycle_name'].'” with your team member.','clock');
         $count++;
     }
 }

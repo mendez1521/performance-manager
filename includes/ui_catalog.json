@@ -3134,5 +3134,7 @@
   "evaluation.auto": ["Evaluador automático: {name}", "Automatic evaluator: {name}", "Évaluateur automatique : {name}"],
   "evaluation.items": ["Tareas {tasks} · Objetivos {objectives} · Entregables {deliverables}", "Tasks {tasks} · Objectives {objectives} · Deliverables {deliverables}", "Tâches {tasks} · Objectifs {objectives} · Livrables {deliverables}"],
   "objective.confirm_status": ["¿Cambiar el estado de este objetivo a «{status}»?", "Change the objective status to “{status}”?", "Passer cet objectif au statut « {status} » ?"],
-  "competency.confirm_delete": ["¿Eliminar la competencia «{name}»? Se quitará de los puestos y las puntuaciones.", "Delete the competency “{name}”? It will be removed from positions and scores.", "Supprimer la compétence « {name} » ? Elle sera retirée des postes et des notes."]
+  "competency.confirm_delete": ["¿Eliminar la competencia «{name}»? Se quitará de los puestos y las puntuaciones.", "Delete the competency “{name}”? It will be removed from positions and scores.", "Supprimer la compétence « {name} » ? Elle sera retirée des postes et des notes."],
+  "notices.email_channel": ["Avisos por correo", "Email notifications", "Notifications par courriel"],
+  "notices.email_channel_help": ["Recibe los avisos en el correo de tu cuenta.", "Receive notices at your account email address.", "Recevez les avis à l’adresse de votre compte."]
 }

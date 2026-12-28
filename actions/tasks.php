@@ -157,13 +157,13 @@ switch ($action) {
             $nReq = count(array_filter(array_map('trim', (array)($_POST['req_label'] ?? []))));
             foreach ($created as [$newId, $recipientId]) {
               $assigneeUser = $recipientId ? employee_user_id($recipientId) : 0;
-              if ($assigneeUser && $assigneeUser !== (int)current_user()['id']) {
+              if ($assigneeUser) {
                 create_notification(
                     $assigneeUser,
-                    'Nueva tarea asignada',
-                    '"' . $title . '" te fue asignada.'
-                    . ($due ? ' Fecha límite: ' . fecha($due, 'd M Y') : '')
-                    . ($nReq ? ' Tiene ' . $nReq . ' requisito(s) de aceptación: revísalos antes de entregar.' : ''),
+                    'New task assigned',
+                    '"' . $title . '" was assigned to you.'
+                    . ($due ? ' Due date: ' . date('Y-m-d', strtotime($due)) : '')
+                    . ($nReq ? ' It has ' . $nReq . ' acceptance requirement(s). Review them before submitting.' : ''),
                     'clipboard-list',
                     'tasks.php?task=' . $newId
                 );
@@ -288,12 +288,12 @@ switch ($action) {
             $oldAssigneeUser = (int)$task['assignee_id'] ? employee_user_id((int)$task['assignee_id']) : 0;
             $newAssigneeUser  = $assignee ? employee_user_id($assignee) : 0;
             $me = (int)current_user()['id'];
-            if ($assignee > 0 && $assignee !== (int)$task['assignee_id'] && $newAssigneeUser && $newAssigneeUser !== $me) {
-                create_notification($newAssigneeUser, 'Nueva tarea asignada', '"' . $title . '" te fue reasignada.', 'clipboard-list', 'tasks.php?task=' . $id);
+            if ($assignee > 0 && $assignee !== (int)$task['assignee_id'] && $newAssigneeUser) {
+                create_notification($newAssigneeUser, 'New task assigned', '"' . $title . '" was reassigned to you.', 'clipboard-list', 'tasks.php?task=' . $id);
             } elseif ($oldDue !== $newDue && $newAssigneeUser && $newAssigneeUser !== $me) {
-                create_notification($newAssigneeUser, 'Fecha límite actualizada', '"' . $title . '" tiene nueva fecha límite: ' . ($newDue ? fecha($newDue, 'd M Y') : 'sin fecha') . '.', 'clock', 'tasks.php?task=' . $id);
+                create_notification($newAssigneeUser, 'Due date updated', '"' . $title . '" has a new due date: ' . ($newDue ? date('Y-m-d', strtotime($newDue)) : 'no due date') . '.', 'clock', 'tasks.php?task=' . $id);
             } elseif ($oldReqSig !== $newReqSig && $newAssigneeUser && $newAssigneeUser !== $me) {
-                create_notification($newAssigneeUser, 'Requisitos de la tarea actualizados', 'Revisa los requisitos de aceptación de "' . $title . '" antes de entregar.', 'clipboard-list', 'tasks.php?task=' . $id);
+                create_notification($newAssigneeUser, 'Task requirements updated', 'Review the acceptance requirements for "' . $title . '" before submitting.', 'clipboard-list', 'tasks.php?task=' . $id);
             }
             audit('task.update', '#' . $id . ' ' . $title . ($scopeChanged ? ' (cambio de alcance/fecha: ' . $reason . ')' : ''));
             set_flash('success', 'Tarea actualizada correctamente.');
@@ -324,11 +324,11 @@ switch ($action) {
             if ($status !== $task['status']) {
                 $statusLabel = ['pendiente' => 'pendiente', 'en_progreso' => 'en progreso', 'en_revision' => 'en revisión', 'completada' => 'completada'][$status] ?? $status;
                 if ($assigneeUser && $assigneeUser !== $me) {
-                    create_notification($assigneeUser, 'Cambio de estado', 'Tu tarea "' . $task['title'] . '" cambió a: ' . $statusLabel . '.', $status === 'completada' ? 'check' : 'trending-up');
+                    create_notification($assigneeUser, 'Status changed', 'Your task "' . $task['title'] . '" changed to: ' . notification_status_en($statusLabel) . '.', $status === 'completada' ? 'check' : 'trending-up');
                 }
                 $creatorUser = (int)$task['created_by'] ? employee_user_id((int)$task['created_by']) : 0;
                 if ($creatorUser && $creatorUser !== $me && $creatorUser !== $assigneeUser) {
-                    create_notification($creatorUser, 'Tarea ' . $statusLabel, 'La tarea "' . $task['title'] . '" está ' . $statusLabel . '.', 'target');
+                    create_notification($creatorUser, 'Task: ' . notification_status_en($statusLabel), 'The task "' . $task['title'] . '" is ' . notification_status_en($statusLabel) . '.', 'target');
                 }
             }
             audit('task.set_status', '#' . $id . ' -> ' . $status);
@@ -351,7 +351,7 @@ switch ($action) {
             Database::execute("DELETE FROM tasks WHERE id = ? AND company_id = ?", [$id, $companyId]);
             $assigneeUser = (int)$task['assignee_id'] ? employee_user_id((int)$task['assignee_id']) : 0;
             if ($assigneeUser && $assigneeUser !== (int)current_user()['id']) {
-                create_notification($assigneeUser, 'Tarea eliminada', 'La tarea "' . $task['title'] . '" fue eliminada.', 'alert-triangle');
+                create_notification($assigneeUser, 'Task deleted', 'The task "' . $task['title'] . '" was deleted.', 'alert-triangle');
             }
             audit('task.delete', '#' . $id . ' ' . $task['title']);
             set_flash('success', 'Tarea eliminada correctamente.');

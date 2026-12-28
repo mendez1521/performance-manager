@@ -108,7 +108,7 @@ function job_profile_assignment_for($employeeId, $requestedAssignmentId = 0) {
 }
 
 function can_edit_employee_job_profile($assignment) {
-    if (!$assignment) return false;
+    if (!$assignment || (int)($assignment['id'] ?? 0) <= 0 || (int)($assignment['company_id'] ?? 0) !== (int)current_company_id()) return false;
     return my_employee_id() > 0 && (int)$assignment['employee_id'] === my_employee_id()
         && (int)$assignment['company_id'] === (int)current_company_id()
         && job_profile_assignment_for(my_employee_id(), (int)$assignment['id']) !== null;
@@ -150,7 +150,8 @@ function job_profile_can_decide($assignment,$reviewer) {
 }
 
 function can_review_employee_job_profile($assignment) {
-    if (!$assignment || (int)$assignment['employee_id'] === my_employee_id()) return false;
+    if (!$assignment || (int)($assignment['company_id'] ?? 0) !== (int)current_company_id()
+        || (int)$assignment['employee_id'] === my_employee_id()) return false;
     if (company_wide_scope()) return can('puestos.gestionar') || can('empleados.ver');
     if (!empty($assignment['department_id']) && managed_department_id() === (int)$assignment['department_id']
         && (can('empleados.ver') || can('puestos.gestionar'))) return true;

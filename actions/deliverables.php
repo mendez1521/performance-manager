@@ -89,9 +89,9 @@ if ($action === 'create') {
         try {
             foreach ($createdRecipients as $recipientId) {
                 $recipientUser = $recipientId ? employee_user_id($recipientId) : 0;
-                if ($recipientUser && $recipientUser !== (int)$user['id']) {
-                    create_notification($recipientUser, 'Nuevo entregable asignado',
-                        'Se te asignó el entregable "' . $title . '".' . ($dueDate ? ' Fecha límite: ' . fecha($dueDate, 'd M Y') . '.' : ''), 'package');
+                if ($recipientUser) {
+                    create_notification($recipientUser, 'New deliverable assigned',
+                        'You have been assigned the deliverable "' . $title . '".' . ($dueDate ? ' Due date: ' . date('Y-m-d', strtotime($dueDate)) . '.' : ''), 'package');
                 }
             }
         } catch (Throwable $ignored) { /* La asignación ya se guardó. */ }
@@ -138,10 +138,8 @@ if ($action === 'submit') {
              WHERE id = ? AND company_id = ?",
             [$up['path'], $up['name'], $id, $companyId]
         );
-        $reviewerUser = (int)$del['reviewer_id'] ? employee_user_id((int)$del['reviewer_id']) : 0;
-        if ($reviewerUser && $reviewerUser !== (int)$user['id']) {
-            create_notification($reviewerUser, 'Entrega pendiente de revisión', '"' . $del['title'] . '" fue entregado ("' . $up['name'] . '"). Revisa la entrega.', 'package');
-        }
+        notify_work_submitted('deliverable', $del['title'], (int)$del['employee_id'],
+            (int)($del['assignment_id'] ?? 0), (int)($del['reviewer_id'] ?? 0), 'deliverables.php?id=' . $id);
         audit('deliverable.submit', 'entrega #' . $id . ' "' . $up['name'] . '"');
         set_flash('success', 'Entrega recibida: "' . $up['name'] . '" está pendiente de revisión.');
     } catch (Exception $e) {
@@ -218,10 +216,9 @@ if ($action === 'submit_task') {
              WHERE id = ? AND company_id = ?",
             [$up['path'], $up['name'], (int)$del['id'], $companyId]
         );
-        $creatorUser = (int)$task['created_by'] ? employee_user_id((int)$task['created_by']) : 0;
-        if ($creatorUser && $creatorUser !== (int)$user['id']) {
-            create_notification($creatorUser, 'Entrega pendiente de revisión', '"' . $task['title'] . '" fue entregado ("' . $up['name'] . '"). Revisa la entrega.', 'package');
-        }
+        notify_work_submitted('task', $task['title'], $assigneeEmp,
+            (int)($task['assignment_id'] ?? 0), (int)($del['reviewer_id'] ?? 0), 'tasks.php?task=' . $taskId,
+            (int)($task['created_by'] ?? 0));
         audit('deliverable.submit_task', 'entrega #' . $del['id'] . ' tarea #' . $taskId . ' "' . $up['name'] . '"');
         set_flash('success', 'Entrega de la tarea "' . $task['title'] . '" recibida: "' . $up['name'] . '" está pendiente de revisión.');
     } catch (Exception $e) {
@@ -297,6 +294,8 @@ if ($action === 'submit_objective') {
              WHERE id = ? AND company_id = ?",
             [$up['path'], $up['name'], (int)$del['id'], $companyId]
         );
+        notify_work_submitted('objective', $objective['title'], $responsibleEmp,
+            (int)($objective['assignment_id'] ?? 0), (int)($del['reviewer_id'] ?? 0), 'objectives.php?objective=' . $objectiveId);
         audit('deliverable.submit_objective', 'entrega #' . $del['id'] . ' objetivo #' . $objectiveId . ' "' . $up['name'] . '"');
         set_flash('success', 'Entrega del objetivo "' . $objective['title'] . '" recibida: "' . $up['name'] . '" está pendiente de revisión.');
     } catch (Exception $e) {
@@ -556,24 +555,19 @@ if ($action === 'review') {
     // ---- Avisos (la revisión ya quedó guardada: un aviso fallido no la deshace) ----
     try {
         if ($linkedTask && $linkedTaskCreator && $linkedTaskCreator !== (int)$user['id'] && $linkedTaskCreator !== $empUser) {
-            create_notification($linkedTaskCreator, 'Tarea completada', 'La tarea "' . $linkedTask['title'] . '" fue completada al aprobar su entrega.', 'check');
+            create_notification($linkedTaskCreator, 'Task completed', 'The task "' . $linkedTask['title'] . '" was completed when its submission was approved.', 'check');
         }
         if ($linkedObjective) {
             notify_objective_completed_to_manager($linkedObjective);
         }
         if ($empUser && $empUser !== (int)$user['id']) {
             if ($approved) {
-                $m = score_motivation((float)$finalScore, 'entrega');
-                $notif = [
-                    'title' => $m['title'],
-                    'body'  => 'Tu entrega "' . $del['title'] . '" fue APROBADA con nota '
-                        . number_format((float)$finalScore, 1, ',', '.') . '/100 ('
-                        . deliverable_classification_label($classKey) . ').'
-                        . ($feedback ? ' Revisor: ' . $feedback : ''),
-                ];
+                $notif = ['title' => 'Submission approved',
+                    'body' => 'Your submission "' . $del['title'] . '" was approved with a score of '
+                        . number_format((float)$finalScore, 1, '.', '') . '/100. Open the review for details.'];
                 create_notification($empUser, $notif['title'], $notif['body'], 'check');
             } else {
-                $notif = ['title' => 'Entrega devuelta para corrección', 'body' => 'Tu entrega "' . $del['title'] . '" fue devuelta para corrección. Puedes volver a entregarla cuando la mejores. Sugerencia del revisor: ' . $feedback];
+                $notif = ['title' => 'Submission returned for revision', 'body' => 'Your submission "' . $del['title'] . '" was returned for revision. Review the feedback and submit it again.'];
                 create_notification($empUser, $notif['title'], $notif['body'], 'target');
             }
         }

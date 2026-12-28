@@ -36,18 +36,13 @@ try {
             [current_company_id(), $profile['id'], $assignmentId, (int)current_user()['id'], $reject?date('Y-m-d'):date('Y-m-d', strtotime('+1 year')), json_encode($profile, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
         $recipient = employee_user_id($employeeId);
         if (!$recipient || (int)$recipient === (int)current_user()['id']) throw new RuntimeException('Invalid recipient');
-        $title = $reject ? 'Perfil de puesto rechazado' : 'Perfil de puesto aprobado';
-        Database::execute('INSERT INTO notifications (user_id,title,body,icon,target_url) VALUES (?,?,?,?,?)',
-            [$recipient,$title,$reason,'file-text',$back]);
+        $title = $reject ? 'Job profile review declined' : 'Job profile approved';
         Database::commit();
         audit('employee_job_profile.'.$action, 'asignación #' . $assignmentId);
         set_flash('success',$title);
         try {
-            if (get_setting('notify_'.current_company_id().'_'.$recipient.'_email') === '1') {
-                $email = Database::value('SELECT email FROM users WHERE id=? AND company_id=?', [$recipient,current_company_id()]);
-                if ($email) send_notification_email($email,notification_readable_text($title,pm_user_locale((int)$recipient)),$reason);
-            }
-        } catch (Throwable $mailError) { error_log('Profile review email could not be sent.'); }
+            create_notification($recipient, $title, 'Your job profile review is complete. Open your profile to read the decision and feedback.', 'file-text', $back);
+        } catch (Throwable $notificationError) { error_log('Profile review notification failed.'); }
     } elseif ($action === 'acknowledge') {
         require_scope($employeeId === my_employee_id() && can_edit_employee_job_profile($assignment));
         $comment = trim((string)($_POST['employee_comment'] ?? ''));
@@ -55,7 +50,7 @@ try {
         $review = Database::row('SELECT id,employee_acknowledged_at,reviewed_by,reviewed_at,next_review_on,snapshot_json FROM employee_job_profile_reviews WHERE company_id=? AND assignment_id=? ORDER BY id DESC LIMIT 1', [current_company_id(), $assignmentId]);
         if (!$review || isset(json_decode($review['snapshot_json'],true)['_rejection']) || $review['employee_acknowledged_at'] || !employee_job_profile_review_matches($profile,$review) || $review['next_review_on'] <= date('Y-m-d')) throw new InvalidArgumentException('No hay una revisión vigente pendiente de recibir.');
         Database::execute('UPDATE employee_job_profile_reviews SET employee_acknowledged_at=NOW(),employee_comment=? WHERE id=? AND company_id=? AND employee_acknowledged_at IS NULL', [$comment ?: null, $review['id'], current_company_id()]);
-        if ((int)$review['reviewed_by'] !== (int)current_user()['id']) create_notification((int)$review['reviewed_by'], 'Perfil de puesto recibido', 'El empleado confirmó la lectura de su perfil individual.', 'check');
+        if ((int)$review['reviewed_by'] !== (int)current_user()['id']) create_notification((int)$review['reviewed_by'], 'Job profile acknowledged', 'The employee confirmed that they read their job profile.', 'check');
         audit('employee_job_profile.acknowledge', 'asignación #' . $assignmentId);
         set_flash('success', 'Lectura registrada. Confirmar recepción no significa que estés de acuerdo.');
     } else {

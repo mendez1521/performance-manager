@@ -44,11 +44,11 @@ if ($action === 'request') {
     // Notificar al jefe directo (si existe) y al usuario de mayor rango de la empresa.
     $notified = $assignment['supervisor_id'] ? (int)employee_user_id((int)$assignment['supervisor_id']) : 0;
     if ($notified) {
-        create_notification($notified, 'Solicitud de actualización de perfil', 'Un colaborador solicitó actualizar su perfil de puesto.', 'file-text');
+        create_notification($notified, 'Job profile update requested', 'An employee requested an update to their job profile.', 'file-text');
     }
     $top = (int)company_top_user_id();
     if ($top && $top !== $notified) {
-        create_notification($top, 'Solicitud de actualización de perfil', 'Revisa las solicitudes pendientes de perfiles de puesto.', 'file-text');
+        create_notification($top, 'Job profile update requested', 'Review the pending job profile update requests.', 'file-text');
     }
 
     set_flash('success', 'Solicitud de actualización enviada. Revisa su estado en tu perfil.');
@@ -91,9 +91,9 @@ if ($action === 'review') {
     $empUid = (int)employee_user_id((int)$req['employee_id']);
     if ($empUid) {
         if ($status === 'aprobado') {
-            create_notification($empUid, 'Solicitud aprobada', 'Tu solicitud de actualización de perfil fue aprobada.', 'check');
+            create_notification($empUid, 'Job profile request approved', 'Your job profile update request was approved.', 'check');
         } else {
-            create_notification($empUid, 'Solicitud no aprobada', $note ?: 'Consulta los detalles con tu jefe directo.', 'alert-triangle');
+            create_notification($empUid, 'Job profile request declined', 'Your job profile update request was declined. Contact your direct manager for details.', 'alert-triangle');
         }
     }
 

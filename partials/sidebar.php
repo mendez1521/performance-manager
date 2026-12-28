@@ -304,7 +304,7 @@ function side_icon($name, $map, $default_icon) {
             <?php foreach ($bellRecent as $bellNotice): ?>
               <form method="post" action="<?= e(base_url('actions/open-notification.php')) ?>" class="topbar-notification-item<?= (int)$bellNotice['is_read'] ? '' : ' is-unread' ?>">
                 <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$bellNotice['id'] ?>">
-                <button type="submit"><strong data-locale-text-en="<?= e(notification_readable_text((string)$bellNotice['title'], 'en')) ?>" data-locale-text-es="<?= e(notification_readable_text((string)$bellNotice['title'], 'es')) ?>" data-locale-text-fr="<?= e(notification_readable_text((string)$bellNotice['title'], 'fr')) ?>"><?= e(notification_readable_text((string)$bellNotice['title'])) ?></strong><span data-locale-text-en="<?= e(notification_readable_text((string)$bellNotice['body'], 'en')) ?>" data-locale-text-es="<?= e(notification_readable_text((string)$bellNotice['body'], 'es')) ?>" data-locale-text-fr="<?= e(notification_readable_text((string)$bellNotice['body'], 'fr')) ?>"><?= e(notification_readable_text((string)$bellNotice['body'])) ?></span><small><?= e(localized_short_date($bellNotice['created_at'], true)) ?></small></button>
+                <button type="submit"><strong><?= e($bellNotice['title']) ?></strong><span><?= e($bellNotice['body']) ?></span><small><?= e(localized_short_date($bellNotice['created_at'], true)) ?></small></button>
               </form>
             <?php endforeach; ?>
             <a class="topbar-notification-all" href="notifications.php">Ver todas las notificaciones <span aria-hidden="true">→</span></a>
